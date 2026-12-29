@@ -1,10 +1,10 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const today=new Date();$('#today').textContent=today.toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const days=[['MON','BFT'],['TUE','Home upper'],['WED','Easy run'],['THU','BFT'],['FRI','Home lower / accessories'],['SAT','BFT or quality run'],['SUN','Recovery / HYROX skills']];
+const days=[['MON','Training'],['TUE','Training'],['WED','Run / cardio'],['THU','Training'],['FRI','Strength / mobility'],['SAT','Training or run'],['SUN','Recovery']];
 const storeKey='trainingHQ.v1';let data=JSON.parse(localStorage.getItem(storeKey)||'{"logs":[],"week":{},"setup":{}}');
 const save=()=>localStorage.setItem(storeKey,JSON.stringify(data));
 function renderWeek(){ $('#week').innerHTML=days.map(([d,v])=>`<div class="day"><b>${d}</b><span>${v}</span><select aria-label="${d} status" data-day="${d}"><option>Planned</option><option>Completed</option><option>Modified</option><option>Rest</option><option>Skipped</option></select></div>`).join('');$$('[data-day]').forEach(s=>{s.value=data.week[s.dataset.day]||'Planned';s.onchange=()=>{data.week[s.dataset.day]=s.value;save()}})}
-let exercises=[['Barbell bench press',4,8,50],['Barbell row',4,10,40],['Incline bench press',3,10,40],['Overhead press',3,8,25],['Barbell curls',3,12,20]];
+let exercises=[['Bench press',4,8,0],['Row',4,10,0],['Incline press',3,10,0],['Overhead press',3,8,0]];
 function renderExercises(){ $('#exerciseList').innerHTML=exercises.map((e,i)=>`<div class="exercise"><input aria-label="Exercise" value="${e[0]}" data-i="${i}" data-k="0"><input aria-label="Sets" type="number" min="1" value="${e[1]}" data-i="${i}" data-k="1"><input aria-label="Reps" type="number" min="1" value="${e[2]}" data-i="${i}" data-k="2"><input aria-label="Weight kg" type="number" min="0" step="0.5" value="${e[3]}" data-i="${i}" data-k="3"><button class="remove" data-remove="${i}" aria-label="Remove">×</button></div>`).join('');$$('[data-i]').forEach(el=>el.onchange=()=>{exercises[+el.dataset.i][+el.dataset.k]=el.dataset.k==='0'?el.value:Number(el.value)});$$('[data-remove]').forEach(b=>b.onclick=()=>{exercises.splice(+b.dataset.remove,1);renderExercises()})}
 $('#addExercise').onclick=()=>{exercises.push(['New exercise',3,10,0]);renderExercises()};
 let duration=90,remaining=90,interval=null,endAt=0;
@@ -17,8 +17,8 @@ function renderHistory(){let h=$('#history');h.innerHTML=data.logs.length?data.l
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('active',x===b));$$('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
 $('#checkinBtn').onclick=()=>$('#checkin').showModal();
-$('#saveCheckin').onclick=()=>{data.logs.unshift({date:new Date().toISOString(),name:'Daily check-in',type:'Check-in',exercises:[],notes:`Energy: ${$('#energy').value}; soreness: ${$('#soreness').value}; hip: ${$('#hip').value}; BFT: ${$('#bft').value}`});save();renderHistory()};
-$('#saveSetup').onclick=()=>{data.setup={weight:$('#weight').value,bft:$('#bftTarget').value,runKm:$('#runKm').value,fiveK:$('#fiveK').value,hip:$('#hipStatus').value};save();alert('Setup saved.')};
+$('#saveCheckin').onclick=()=>{data.logs.unshift({date:new Date().toISOString(),name:'Daily check-in',type:'Check-in',exercises:[],notes:`Energy: ${$('#energy').value}; soreness: ${$('#soreness').value}; status: ${$('#hip').value}; training: ${$('#bft').value}`});save();renderHistory()};
+$('#saveSetup').onclick=()=>{data.setup={weight:$('#weight').value,bft:$('#bftTarget').value,runKm:$('#runKm').value,fiveK:$('#fiveK').value,notes:$('#hipStatus').value};save();alert('Setup saved.')};
 $('#exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='training-hq-backup.json';a.click();URL.revokeObjectURL(a.href)};
 renderWeek();renderExercises();renderHistory();clock();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
